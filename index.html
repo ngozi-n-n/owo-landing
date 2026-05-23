@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Owo — Your Money. Your Power.</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400;1,600&family=Syne:wght@400;500;700;800&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0D0500;--gold:#D4A847;--warm:#B8874A;--glow:#F0C060;
+  --cream:#F7F0E3;--smoke:#2A1A0A;--fog:#1A0D03;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Syne',sans-serif;
+}
+html{scroll-behavior:smooth;cursor:none}
+body{font-family:var(--sans);background:var(--ink);color:var(--cream);overflow-x:hidden;line-height:1}
+#cursor{position:fixed;width:10px;height:10px;border-radius:50%;background:var(--gold);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width 0.3s,height 0.3s;mix-blend-mode:difference}
+#cursor-ring{position:fixed;width:38px;height:38px;border-radius:50%;border:1px solid rgba(212,168,71,0.5);pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width 0.4s,height 0.4s,border-color 0.3s}
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;opacity:0.55}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:28px 56px;display:flex;align-items:center;justify-content:space-between}
+nav::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(13,5,0,0.9) 0%,transparent 100%);pointer-events:none;z-index:-1}
+.nav-logo{font-family:var(--serif);font-size:28px;font-weight:700;color:var(--gold);letter-spacing:0.5px;font-style:italic}
+.nav-links{display:flex;gap:40px;list-style:none}
+.nav-links a{font-size:11px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:rgba(247,240,227,0.5);text-decoration:none;transition:color 0.3s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--gold);transition:width 0.3s}
+.nav-links a:hover{color:var(--gold)}
+.nav-links a:hover::after{width:100%}
+.nav-pill{background:transparent;border:1px solid rgba(212,168,71,0.4);color:var(--gold);font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:3px;text-transform:uppercase;padding:12px 28px;border-radius:2px;cursor:none;text-decoration:none;transition:all 0.4s;position:relative;overflow:hidden}
+.nav-pill::before{content:'';position:absolute;inset:0;background:var(--gold);transform:translateX(-100%);transition:transform 0.4s cubic-bezier(0.4,0,0.2,1);z-index:-1}
+.nav-pill:hover{color:var(--ink);border-color:var(--gold)}
+.nav-pill:hover::before{transform:translateX(0)}
+.hero{min-height:100vh;display:grid;place-items:center;padding:120px 56px 80px;position:relative;z-index:1}
+.hero-inner{max-width:900px;text-align:center}
+.hero-eyebrow{font-size:10px;font-weight:500;letter-spacing:6px;text-transform:uppercase;color:var(--warm);margin-bottom:32px;opacity:0;animation:riseIn 1s 0.3s forwards}
+.hero-title{font-family:var(--serif);font-size:clamp(60px,9vw,116px);font-weight:700;line-height:0.95;letter-spacing:-2px;color:var(--cream);margin-bottom:20px;opacity:0;animation:riseIn 1s 0.5s forwards}
+.hero-title em{color:var(--gold);font-style:italic;display:block}
+.hero-title span{font-weight:600;font-style:italic;font-size:0.6em;color:rgba(247,240,227,0.45);display:block;letter-spacing:2px;margin-top:8px}
+.hero-rule{width:1px;height:60px;background:linear-gradient(to bottom,var(--gold),transparent);margin:32px auto;opacity:0;animation:riseIn 1s 0.7s forwards}
+.hero-sub{font-size:15px;font-weight:400;line-height:1.75;color:rgba(247,240,227,0.55);max-width:480px;margin:0 auto 48px;letter-spacing:0.3px;opacity:0;animation:riseIn 1s 0.9s forwards}
+.hero-actions{display:flex;gap:20px;justify-content:center;align-items:center;opacity:0;animation:riseIn 1s 1.1s forwards}
+.btn-gold{position:relative;overflow:hidden;background:var(--gold);color:var(--ink);font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:18px 44px;border-radius:2px;text-decoration:none;cursor:none;transition:transform 0.3s}
+.btn-gold:hover{transform:translateY(-3px)}
+.btn-ghost-link{font-size:11px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:rgba(247,240,227,0.4);text-decoration:none;cursor:none;display:flex;align-items:center;gap:10px;transition:color 0.3s}
+.btn-ghost-link:hover{color:var(--gold)}
+.arrow-line{width:32px;height:1px;background:currentColor;transition:width 0.3s;display:inline-block}
+.btn-ghost-link:hover .arrow-line{width:48px}
+.ticker-band{position:relative;z-index:2;padding:18px 0;overflow:hidden;border-top:1px solid rgba(212,168,71,0.1);border-bottom:1px solid rgba(212,168,71,0.1);background:rgba(13,5,0,0.6);backdrop-filter:blur(8px)}
+.ticker-track{display:flex;white-space:nowrap;animation:tickerScroll 28s linear infinite}
+.ticker-item{font-size:10px;font-weight:500;letter-spacing:4px;text-transform:uppercase;color:rgba(247,240,227,0.25);padding:0 40px}
+.ticker-item span{color:var(--gold);margin-left:8px}
+.counter-section{position:relative;z-index:2;padding:120px 56px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;max-width:1200px;margin:0 auto}
+.overline{font-size:10px;letter-spacing:5px;text-transform:uppercase;color:var(--warm);margin-bottom:24px}
+.counter-left h2{font-family:var(--serif);font-size:clamp(36px,4.5vw,58px);font-weight:700;line-height:1.1;color:var(--cream);margin-bottom:20px;letter-spacing:-1px}
+.counter-left h2 em{color:var(--gold);font-style:italic}
+.counter-left p{font-size:14px;line-height:1.8;color:rgba(247,240,227,0.5);max-width:380px}
+.counter-right{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.stat-tile{background:var(--smoke);padding:36px 28px;position:relative;overflow:hidden;transition:background 0.4s}
+.stat-tile:hover{background:rgba(212,168,71,0.08)}
+.stat-tile::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(--gold),transparent);opacity:0;transition:opacity 0.4s}
+.stat-tile:hover::before{opacity:1}
+.stat-num{font-family:var(--serif);font-size:44px;font-weight:700;color:var(--gold);line-height:1;letter-spacing:-2px;margin-bottom:8px}
+.stat-label{font-size:10px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:rgba(247,240,227,0.3)}
+.features-section{position:relative;z-index:2;padding:120px 56px;max-width:1200px;margin:0 auto}
+.section-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:72px;padding-bottom:32px;border-bottom:1px solid rgba(247,240,227,0.07)}
+.section-header-left .overline{margin-bottom:16px}
+.section-header-left h2{font-family:var(--serif);font-size:clamp(32px,4vw,52px);font-weight:700;line-height:1.1;letter-spacing:-1px;color:var(--cream)}
+.section-header-left h2 em{color:var(--gold);font-style:italic}
+.section-header-right{font-size:13px;line-height:1.7;color:rgba(247,240,227,0.4);max-width:280px;text-align:right}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(247,240,227,0.05)}
+.feature-card{background:var(--ink);padding:44px 36px;transition:background 0.4s;position:relative;overflow:hidden}
+.feature-card:hover{background:var(--fog)}
+.feat-num{font-family:var(--serif);font-size:72px;font-weight:700;color:rgba(212,168,71,0.07);line-height:1;position:absolute;top:20px;right:24px;letter-spacing:-4px}
+.feat-icon-wrap{width:48px;height:48px;border:1px solid rgba(212,168,71,0.2);border-radius:2px;display:flex;align-items:center;justify-content:center;margin-bottom:28px;transition:border-color 0.4s,background 0.4s}
+.feature-card:hover .feat-icon-wrap{border-color:var(--gold);background:rgba(212,168,71,0.08)}
+.feat-icon-wrap svg{width:18px;height:18px;stroke:var(--gold);fill:none;stroke-width:1.5}
+.feat-title{font-size:16px;font-weight:700;letter-spacing:-0.3px;color:var(--cream);margin-bottom:12px}
+.feat-body{font-size:13px;line-height:1.75;color:rgba(247,240,227,0.45)}
+.mockup-section{position:relative;z-index:2;padding:120px 56px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;max-width:1200px;margin:0 auto}
+.mockup-text h2{font-family:var(--serif);font-size:clamp(32px,4vw,52px);font-weight:700;line-height:1.1;letter-spacing:-1px;color:var(--cream);margin-bottom:20px}
+.mockup-text h2 em{color:var(--gold);font-style:italic}
+.mockup-text p{font-size:14px;line-height:1.8;color:rgba(247,240,227,0.5);margin-bottom:36px}
+.steps-list{list-style:none}
+.steps-list li{display:flex;gap:16px;align-items:flex-start;padding:16px 0;border-bottom:1px solid rgba(247,240,227,0.06)}
+.steps-list li:last-child{border-bottom:none}
+.step-dot{width:24px;height:24px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--gold);flex-shrink:0;margin-top:2px}
+.step-text strong{display:block;font-size:13px;font-weight:700;color:var(--cream);margin-bottom:3px}
+.step-text span{font-size:12px;color:rgba(247,240,227,0.4)}
+.phone-frame{width:260px;background:var(--smoke);border-radius:32px;padding:28px 20px;border:1px solid rgba(212,168,71,0.15);box-shadow:0 40px 80px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.05);margin:0 auto;animation:floatPhone 4s ease-in-out infinite}
+.phone-frame::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:80px;height:5px;background:rgba(212,168,71,0.15);border-radius:0 0 8px 8px}
+.phone-status{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;padding:0 4px}
+.phone-time{font-size:12px;font-weight:700;color:var(--cream)}
+.phone-icons{display:flex;gap:6px}
+.phone-icon-dot{width:6px;height:6px;border-radius:50%;background:rgba(247,240,227,0.3)}
+.phone-greet{font-size:11px;color:rgba(247,240,227,0.4);margin-bottom:4px}
+.phone-name{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--cream);font-style:italic;margin-bottom:20px}
+.phone-balance-card{background:linear-gradient(135deg,rgba(212,168,71,0.2),rgba(184,135,74,0.08));border:1px solid rgba(212,168,71,0.2);border-radius:16px;padding:20px;margin-bottom:16px}
+.bal-label{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:rgba(247,240,227,0.4);margin-bottom:6px}
+.bal-amount{font-family:var(--serif);font-size:32px;font-weight:700;color:var(--gold);letter-spacing:-1px;line-height:1}
+.bal-growth{font-size:10px;color:#5cc88a;margin-top:6px}
+.phone-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.phone-action{background:rgba(247,240,227,0.05);border-radius:10px;padding:12px;text-align:center;border:1px solid rgba(247,240,227,0.06)}
+.phone-action-icon{font-size:16px;margin-bottom:4px}
+.phone-action-label{font-size:9px;color:rgba(247,240,227,0.4);text-transform:uppercase;letter-spacing:1px}
+.phone-activity{background:rgba(247,240,227,0.03);border-radius:12px;padding:14px}
+.activity-title{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(247,240,227,0.25);margin-bottom:10px}
+.activity-item{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(247,240,227,0.04)}
+.activity-item:last-child{border-bottom:none}
+.act-name{font-size:11px;color:rgba(247,240,227,0.6)}
+.act-amount{font-size:11px;font-weight:700;color:#5cc88a}
+.testimonial-section{position:relative;z-index:2;padding:120px 56px;max-width:1200px;margin:0 auto}
+.testimonial-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(247,240,227,0.05)}
+.testimonial-card{background:var(--ink);padding:44px 36px;transition:background 0.4s}
+.testimonial-card:hover{background:var(--fog)}
+.t-quote{font-family:var(--serif);font-size:17px;font-weight:600;font-style:italic;line-height:1.6;color:var(--cream);margin-bottom:24px;position:relative}
+.t-quote::before{content:'\201C';position:absolute;top:-20px;left:-8px;font-size:80px;color:rgba(212,168,71,0.1);font-style:normal;line-height:1}
+.t-author{display:flex;align-items:center;gap:12px}
+.t-avatar{width:36px;height:36px;border-radius:50%;background:rgba(212,168,71,0.12);border:1px solid rgba(212,168,71,0.2);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:13px;font-weight:700;color:var(--gold);font-style:italic}
+.t-name{font-size:12px;font-weight:700;color:var(--cream)}
+.t-role{font-size:10px;color:rgba(247,240,227,0.3);margin-top:2px}
+.cta-section{position:relative;z-index:2;padding:120px 56px;text-align:center;overflow:hidden}
+.cta-bg-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;user-select:none}
+.cta-bg-text span{font-family:var(--serif);font-size:clamp(80px,15vw,200px);font-weight:700;color:rgba(212,168,71,0.04);letter-spacing:-8px;font-style:italic;white-space:nowrap}
+.cta-inner{position:relative}
+.cta-eyebrow{font-size:10px;letter-spacing:5px;text-transform:uppercase;color:var(--warm);margin-bottom:24px}
+.cta-title{font-family:var(--serif);font-size:clamp(44px,7vw,88px);font-weight:700;color:var(--cream);line-height:0.95;letter-spacing:-3px;margin-bottom:24px}
+.cta-title em{color:var(--gold);font-style:italic;display:block}
+.cta-sub{font-size:14px;line-height:1.75;color:rgba(247,240,227,0.4);max-width:400px;margin:0 auto 48px}
+.cta-yoruba{font-family:var(--serif);font-style:italic;font-size:12px;color:rgba(212,168,71,0.3);margin-top:28px}
+footer{position:relative;z-index:2;padding:48px 56px;border-top:1px solid rgba(247,240,227,0.06);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px}
+.footer-logo{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--gold);font-style:italic}
+.footer-center{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:rgba(247,240,227,0.2)}
+.footer-links{display:flex;gap:28px}
+.footer-links a{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(247,240,227,0.25);text-decoration:none;transition:color 0.3s}
+.footer-links a:hover{color:var(--gold)}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 0.8s cubic-bezier(0.4,0,0.2,1),transform 0.8s cubic-bezier(0.4,0,0.2,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:0.1s}
+.reveal-delay-2{transition-delay:0.2s}
+.reveal-delay-3{transition-delay:0.3s}
+@keyframes riseIn{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tickerScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes floatPhone{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(-2deg)}}
+@media(max-width:768px){
+  nav{padding:16px 24px}.nav-links{display:none}
+  .hero,.features-section,.mockup-section,.testimonial-section,.cta-section,.counter-section{padding:80px 24px}
+  .counter-section,.mockup-section{grid-template-columns:1fr;gap:48px}
+  .features-grid,.testimonial-grid{grid-template-columns:1fr}
+  footer{padding:32px 24px;flex-direction:column;text-align:center}
+}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<nav>
+  <div class="nav-logo">Owó</div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#app">The app</a></li>
+    <li><a href="#stories">Stories</a></li>
+  </ul>
+  <a class="nav-pill" href="#cta">Open account</a>
+</nav>
+<section class="hero">
+  <div class="hero-inner">
+    <p class="hero-eyebrow">Nigerian fintech &bull; Bold &bull; Afrocentric</p>
+    <h1 class="hero-title">Your money.<em>Your power.</em><span>Savings &amp; investment for the next generation</span></h1>
+    <div class="hero-rule"></div>
+    <p class="hero-sub">Owo makes growing wealth automatic. Set it once. Watch it move. Built here, for here.</p>
+    <div class="hero-actions">
+      <a class="btn-gold" href="#cta">Start for free</a>
+      <a class="btn-ghost-link" href="#app"><span class="arrow-line"></span>See the app</a>
+    </div>
+  </div>
+</section>
+<div class="ticker-band">
+  <div class="ticker-track">
+    <span class="ticker-item">High-yield savings<span>18% p.a.</span></span>
+    <span class="ticker-item">Dollar wallets<span>Zero fees</span></span>
+    <span class="ticker-item">Instant withdrawals<span>60 seconds</span></span>
+    <span class="ticker-item">CBN regulated<span>NDIC insured</span></span>
+    <span class="ticker-item">Auto-save rules<span>Set and forget</span></span>
+    <span class="ticker-item">Group Ajo savings<span>Digital &amp; secure</span></span>
+    <span class="ticker-item">High-yield savings<span>18% p.a.</span></span>
+    <span class="ticker-item">Dollar wallets<span>Zero fees</span></span>
+    <span class="ticker-item">Instant withdrawals<span>60 seconds</span></span>
+    <span class="ticker-item">CBN regulated<span>NDIC insured</span></span>
+    <span class="ticker-item">Auto-save rules<span>Set and forget</span></span>
+    <span class="ticker-item">Group Ajo savings<span>Digital &amp; secure</span></span>
+  </div>
+</div>
+<section class="counter-section">
+  <div class="counter-left reveal">
+    <p class="overline">Traction</p>
+    <h2>Money that never <em>sleeps.</em></h2>
+    <p>Every second, Owo users are earning interest on their naira. This is what financial infrastructure built for Nigeria looks like.</p>
+  </div>
+  <div class="counter-right reveal reveal-delay-1">
+    <div class="stat-tile"><div class="stat-num" id="live-counter">&#8358;4.20B</div><div class="stat-label">Total saved</div></div>
+    <div class="stat-tile"><div class="stat-num">89k</div><div class="stat-label">Active savers</div></div>
+    <div class="stat-tile"><div class="stat-num">18%</div><div class="stat-label">Annual yield</div></div>
+    <div class="stat-tile"><div class="stat-num">60s</div><div class="stat-label">Withdrawal time</div></div>
+  </div>
+</section>
+<section class="features-section" id="features">
+  <div class="section-header reveal">
+    <div class="section-header-left"><p class="overline">Features</p><h2>Built for how<br>Nigerians <em>actually</em> live</h2></div>
+    <div class="section-header-right">Not designed in San Francisco and ported here. Built here, for here, from the first line of code.</div>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card reveal"><span class="feat-num">01</span><div class="feat-icon-wrap"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="4"/></svg></div><p class="feat-title">Auto-save before you spend</p><p class="feat-body">Money moves the moment your salary lands. You never have to remember. You never have to resist.</p></div>
+    <div class="feature-card reveal reveal-delay-1"><span class="feat-num">02</span><div class="feat-icon-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div><p class="feat-title">Save in dollars</p><p class="feat-body">Protect your wealth from naira inflation. Dollar wallets with no minimum, no conversion fees.</p></div>
+    <div class="feature-card reveal reveal-delay-2"><span class="feat-num">03</span><div class="feat-icon-wrap"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><p class="feat-title">Real-time growth</p><p class="feat-body">See exactly how much your money earned today, this hour, right now. No monthly statements.</p></div>
+    <div class="feature-card reveal"><span class="feat-num">04</span><div class="feat-icon-wrap"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><p class="feat-title">Ajo group savings</p><p class="feat-body">Digital rotating savings with people you trust. Automated payouts. No paperwork.</p></div>
+    <div class="feature-card reveal reveal-delay-1"><span class="feat-num">05</span><div class="feat-icon-wrap"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><p class="feat-title">NDIC protected</p><p class="feat-body">Every naira insured up to &#8358;5 million. CBN regulated. Your savings are safe here.</p></div>
+    <div class="feature-card reveal reveal-delay-2"><span class="feat-num">06</span><div class="feat-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><p class="feat-title">Invest from savings</p><p class="feat-body">Treasury bills, money market, dollar funds. One tap from your savings balance. No separate app.</p></div>
+  </div>
+</section>
+<section class="mockup-section" id="app">
+  <div class="mockup-text reveal">
+    <p class="overline">The product</p>
+    <h2>Everything in <em>one place.</em></h2>
+    <p>The app was designed for people who have never invested before. Clean, fast, and honest about where your money goes.</p>
+    <ul class="steps-list">
+      <li><div class="step-dot">1</div><div class="step-text"><strong>Open account in 2 minutes</strong><span>BVN verification. No branch visits.</span></div></li>
+      <li><div class="step-dot">2</div><div class="step-text"><strong>Set your saving rule</strong><span>Daily, weekly, or per paycheck.</span></div></li>
+      <li><div class="step-dot">3</div><div class="step-text"><strong>Watch it grow</strong><span>Live balance. 18% p.a. No surprises.</span></div></li>
+    </ul>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <div class="phone-frame">
+      <div class="phone-status"><span class="phone-time">9:41</span><div class="phone-icons"><div class="phone-icon-dot"></div><div class="phone-icon-dot"></div><div class="phone-icon-dot"></div></div></div>
+      <div class="phone-greet">Good morning,</div>
+      <div class="phone-name">Ngozi.</div>
+      <div class="phone-balance-card"><div class="bal-label">Total savings</div><div class="bal-amount">&#8358;234,800</div><div class="bal-growth">&#9650; +&#8358;3,200 this week</div></div>
+      <div class="phone-actions"><div class="phone-action"><div class="phone-action-icon">&#8597;</div><div class="phone-action-label">Transfer</div></div><div class="phone-action"><div class="phone-action-icon">+</div><div class="phone-action-label">Add money</div></div></div>
+      <div class="phone-activity"><div class="activity-title">Recent activity</div><div class="activity-item"><span class="act-name">Auto-save</span><span class="act-amount">+&#8358;3,000</span></div><div class="activity-item"><span class="act-name">Interest earned</span><span class="act-amount">+&#8358;187</span></div><div class="activity-item"><span class="act-name">Dollar wallet</span><span class="act-amount">+$12.40</span></div></div>
+    </div>
+  </div>
+</section>
+<section class="testimonial-section" id="stories">
+  <div class="section-header reveal">
+    <div class="section-header-left"><p class="overline">Stories</p><h2>People who started <em>before they were ready.</em></h2></div>
+  </div>
+  <div class="testimonial-grid">
+    <div class="testimonial-card reveal"><p class="t-quote">I started with &#8358;3,000 a week during NYSC. Eighteen months later I had enough to quit my job and go full freelance.</p><div class="t-author"><div class="t-avatar">T</div><div><div class="t-name">Timi I.</div><div class="t-role">Developer, Lagos</div></div></div></div>
+    <div class="testimonial-card reveal reveal-delay-1"><p class="t-quote">I got laid off in April. My Owo emergency fund kept me and my family going for four full months without panic.</p><div class="t-author"><div class="t-avatar">A</div><div><div class="t-name">Adaeze O.</div><div class="t-role">Marketing manager, Abuja</div></div></div></div>
+    <div class="testimonial-card reveal reveal-delay-2"><p class="t-quote">First in my entire family to invest. I did not even know what a treasury bill was six months ago. Now I have three.</p><div class="t-author"><div class="t-avatar">C</div><div><div class="t-name">Chukwuemeka N.</div><div class="t-role">Civil servant, Enugu</div></div></div></div>
+  </div>
+</section>
+<section class="cta-section" id="cta">
+  <div class="cta-bg-text"><span>Owó</span></div>
+  <div class="cta-inner reveal">
+    <p class="cta-eyebrow">Get started today</p>
+    <h2 class="cta-title">Start before<em>you feel ready.</em></h2>
+    <p class="cta-sub">The &#8358;500 you save today matters more than the &#8358;50,000 you plan to save later.</p>
+    <a class="btn-gold" href="#">Create free account</a>
+    <p class="cta-yoruba">Owo ni agbara. Money is power.</p>
+  </div>
+</section>
+<footer>
+  <div class="footer-logo">Owó</div>
+  <div class="footer-center">Portfolio project by Nwabu-Nwosu Ngozi</div>
+  <div class="footer-links"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Security</a></div>
+</footer>
+<script>
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px'});
+(function a(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(a)})();
+document.querySelectorAll('a,button').forEach(el=>{el.addEventListener('mouseenter',()=>{cursor.style.width='20px';cursor.style.height='20px';ring.style.width='56px';ring.style.height='56px';ring.style.borderColor='rgba(212,168,71,0.8)'});el.addEventListener('mouseleave',()=>{cursor.style.width='10px';cursor.style.height='10px';ring.style.width='38px';ring.style.height='38px';ring.style.borderColor='rgba(212,168,71,0.5)'})});
+const canvas=document.getElementById('bg-canvas'),ctx=canvas.getContext('2d');
+let W,H,P=[];
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',resize);
+class Pt{constructor(){this.reset()}reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-.5)*.3;this.vy=(Math.random()-.5)*.3;this.r=Math.random()*1.2+.3;this.a=Math.random()*.4+.1;this.c=Math.random()>.6?'212,168,71':'247,240,227'}update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset()}draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=`rgba(${this.c},${this.a})`;ctx.fill()}}
+for(let i=0;i<120;i++)P.push(new Pt());
+let mpx=W/2,mpy=H/2;
+document.addEventListener('mousemove',e=>{mpx=e.clientX;mpy=e.clientY});
+function draw(){ctx.clearRect(0,0,W,H);P.forEach(p=>{const dx=p.x-mpx,dy=p.y-mpy,d=Math.sqrt(dx*dx+dy*dy);if(d<150){p.vx+=dx/d*.015;p.vy+=dy/d*.015}p.vx*=.99;p.vy*=.99;p.update();p.draw()});for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const dx=P[i].x-P[j].x,dy=P[i].y-P[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<110){ctx.beginPath();ctx.moveTo(P[i].x,P[i].y);ctx.lineTo(P[j].x,P[j].y);ctx.strokeStyle=`rgba(212,168,71,${.06*(1-d/110)})`;ctx.lineWidth=.5;ctx.stroke()}}requestAnimationFrame(draw)}
+draw();
+const io=new IntersectionObserver(e=>{e.forEach(el=>{if(el.isIntersecting){el.target.classList.add('visible');io.unobserve(el.target)}})},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+let base=4200000000;
+const counter=document.getElementById('live-counter');
+setInterval(()=>{base+=Math.floor(Math.random()*3000+1000);counter.innerHTML='&#8358;'+(base/1e9).toFixed(2)+'B'},1800);
+window.addEventListener('scroll',()=>{document.querySelector('nav').style.background=window.scrollY>60?'rgba(13,5,0,0.95)':'transparent'});
+</script>
+</body>
+</html>
